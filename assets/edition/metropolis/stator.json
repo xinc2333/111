@@ -1,0 +1,10 @@
+{
+  "engine": "CYCLES",
+  "samples": 192,
+  "triangles": 300198,
+  "vertices": 188952,
+  "sha256": {
+    "stator.py": "bd685d152108a837f4c7929074ef8d08df564fae0624e64ae3a23b37997ca6c7",
+    "stator.png": "cd85ea3d80e0a92170966dd1823a7cb57e129ce5e37f658091fff76f51b55e9a"
+  }
+}

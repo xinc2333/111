@@ -1,0 +1,41 @@
+uniform vec3 eye,angles;
+uniform vec2 jitter;
+uniform float clockS,lens;
+const vec3 sun=vec3(.326,.196,.92485);
+const vec3 hot=vec3(1.18,.769,.366);
+const vec3 gleam=vec3(1.31,1.08,.723);
+const float pi=3.14159265;
+float satur(float x){return clamp(x,0.,1.);}
+float sqr(float x){return x*x;}
+float shine(float x,float w){return exp(-sqr(x/w));}
+mat2 rot2(float f){return mat2(cos(f),sin(f),-sin(f),cos(f));}
+mat3 camera(){
+    vec3 r=vec3(cos(angles.x),0.,-sin(angles.x));
+    vec3 f=vec3(sin(angles.x)*cos(angles.y),sin(angles.y),cos(angles.x)*cos(angles.y));
+    vec3 u=cross(f,r);
+    return mat3(r*cos(angles.z)+u*sin(angles.z),u*cos(angles.z)-r*sin(angles.z),f);
+}
+vec3 lightSpace(vec3 p){
+    vec3 r=normalize(vec3(sun.z,0.,-sun.x));
+    vec3 u=cross(sun,r);
+    p-=vec3(0.,3.,7.);
+    return vec3(dot(p,r)/13.,dot(p,u)/11.,-dot(p,sun)/47.);
+}
+float hash2(vec2 a){vec3 q=fract(a.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float noise2(vec2 p){
+    vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);
+    return mix(mix(hash2(i),hash2(i+vec2(1,0)),u.x),mix(hash2(i+vec2(0,1)),hash2(i+1.),u.x),u.y);
+}
+float turbulence(vec2 p){
+    float a=0.,w=.516;
+    for(int i=0;i<5;i++){a+=w*noise2(p);p=mat2(1.83,.91,-.91,1.83)*p+13.;w*=.5;}
+    return a;
+}
+vec3 aerial(vec3 rd,float d,vec3 c){
+    float mu=max(0.,dot(rd,sun));
+    vec3 haze=mix(vec3(.587,.641,.711),vec3(1.03,.727,.447),pow(mu,6.));
+    return mix(c,haze,1.-exp(-max(0.,d-1.)*.0206))+hot*pow(mu,19.)*.139;
+}
+vec3 grade(vec3 c){
+    return (c-.32)*1.071+.32;
+}

@@ -1,0 +1,13 @@
+{
+  "backend": "Metal",
+  "azimuths": 12,
+  "probes_per_direction": 16,
+  "vertices": 1572864,
+  "triangles": 3137536,
+  "maximum_altitude": 138.125,
+  "sha256": {
+    "range.swift": "e02dd0beed669c5810763a1bfe94f76b99b9ee2b00adb54c48b990684e361054",
+    "range.metal": "65df69226fb78c15b61b189c0c092a95644cf80e3a2d8ad79d5db55ebae7addc",
+    "range.f16": "da950a9250ab9d1cb0c1b0a724ae5eea4f9580c81e5d13a0d4a40c2a4f3349f6"
+  }
+}

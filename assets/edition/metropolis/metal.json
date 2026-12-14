@@ -1,0 +1,11 @@
+{
+  "engine": "CYCLES",
+  "samples": 192,
+  "triangles": 593502,
+  "vertices": 370680,
+  "sha256": {
+    "foundry.py": "aaa6d6ae4379327d3ae5c099b58e7e55afd4353f17faf9748410e9318db9e839",
+    "relief.png": "40d538da4ba2460c152d898c1d35277d4ed800b79a0b11f91043911420003f35",
+    "tooling.npz": "2d961edb4d968d0cc046523b97a5127dd754cbd2cd55a975c3680a21b7bae0f7"
+  }
+}

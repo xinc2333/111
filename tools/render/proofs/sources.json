@@ -1,0 +1,22 @@
+{
+  "黎曼 1859 年手稿": "https://www.claymath.org/collections/riemanns-1859-manuscript/",
+  "Anthropic 关于黎曼 ζ 函数零点的研究": "https://www.anthropic.com/research/riemann-zeta",
+  "黎曼 ζ 函数零点研究摘要": "https://arxiv.org/abs/2608.13637",
+  "Leray 1934 年论文": "https://warwick.ac.uk/fac/sci/maths/people/staff/james_robinson/lf/leray.pdf",
+  "OpenAI 关于有光滑外力的三维流体正则性问题的研究": "https://openai.com/index/navier-stokes-solution/",
+  "Impagliazzo 与 Paturi 1999 年会议论文": "https://cseweb.ucsd.edu/~paturi/myPapers/pubs/ImpagliazzoPaturi_1999_ccc.pdf",
+  "Anthropic 关于指数时间假说的形式化研究": "https://github.com/anthropics/formal-math/tree/main/eth",
+  "Google DeepMind 的 Genie 4 产品发布记录": "https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/",
+  "OpenAI 关于霍奇猜想、BSD 与杨–米尔斯问题的说明": "https://openai.com/index/building-scientific-understanding-with-academic-communities/",
+  "OpenAI 研究手稿目录": "https://github.com/openai/math",
+  "Alpöge 与 Buckmaster 的无外力三维方程预印本及核验说明": "https://github.com/tristanbuckmaster/navier-stokes",
+  "Alpöge 的黎曼猜想手稿，中文引语节译自第 1 页第 3 段": "https://alpo.ge/remark.pdf",
+  "Andrew Sutherland 在 MIT 的核验日志": "https://math.mit.edu/~drew/grh/",
+  "滑铁卢大学对 Alpöge 手稿的复核说明": "https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/",
+  "Anthropic 的 VP 与 VNP 手稿": "https://github.com/anthropics/formal-math/tree/main/vp-vnp",
+  "希尔伯特空间反例": "https://github.com/anthropics/formal-math/tree/main/isp-hilbert-spaces",
+  "两份四维反例的核验": "https://math.mit.edu/~drew/exotic4sphere/",
+  "密码学研究联合声明": "https://openai.com/index/joint-statement-recent-advances-cryptography/",
+  "滑铁卢大学对 41 份 Lean 文件的说明": "https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/alpoge-statements.pdf",
+  "戴德金 ζ 函数手稿": "https://raw.githubusercontent.com/openai/math/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf"
+}

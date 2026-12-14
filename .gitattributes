@@ -1,0 +1,15 @@
+* text=auto eol=lf
+# The material manifests verify these files byte for byte, including line endings.
+tools/render/city/foundry.py -text
+tools/render/city/stator.py -text
+tools/render/city/range.swift -text
+tools/render/city/range.metal -text
+*.npy binary
+*.npz binary
+*.f16 binary
+*.ttf binary
+*.flac binary
+*.mp4 binary
+*.pdf binary
+*.jpg binary
+*.png binary

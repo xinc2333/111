@@ -1,0 +1,30 @@
+# Local renders, caches and Blender intermediates
+/out/
+/build/
+/assets/edition/home/*
+!/assets/edition/home/city.png
+/assets/edition/cycles_10/
+/assets/edition/optical_cuffs/
+/assets/edition/chair/
+/assets/edition/window/*
+!/assets/edition/window/feishu.png
+/assets/edition/powerworks/*.png
+*.blend*
+*.mp4
+*.mov
+!assets/tokyo.mp4
+!assets/edition/veo3_paper.mp4
+
+# Python environments and machine-local files
+.venv/
+venv/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+*.log
+.pytest_cache/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

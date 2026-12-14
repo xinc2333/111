@@ -1,0 +1,61 @@
+uniform sampler2D sound_09,paperB;
+vec3 native9(vec2 xy,vec3 bg){
+    float at=clamp((T-143.12)*41.8,0.,190.99);
+    float v=at/192.,dt=T-143.28;
+    float open9=ramp(143.592,144.426,T);
+    float zip=ramp(146.891,147.66,T);
+    float fly=1.-.203*(1.-open9)-.21*zip;
+    float hush=ramp(147.502,147.778,T);
+    float x=xy.x-960.;
+    float k=(xy.x-1300.)*.001;
+    float l=sin(2.9*k+dt*1.09);
+    float tilt=(.057+.086*l)*fly;
+    float w=1.18-.629*fly+.175*fly*k+.034*sin(dt*3.6)*fly;
+    vec2 q=xy-mix(vec2(960.,493.),vec2(1300.,371.),fly);
+    q.y+=q.x*tilt;
+    q/=w;
+    vec2 uv=q/vec2(1920.,1080.)+.5;
+    vec3 f=mix(texture(paperA,uv).rgb,texture(paperB,uv).rgb,fract(at));
+    float sep=abs(q.y)-540.;
+    float d=max(abs(q.x)-960.,sep);
+    float rim=max(abs(q.x)-981.,sep-80.);
+    float path9=abs(fract((q.x+dt*342.)/95.)-.5)*95.;
+    float punch=rounded(vec2(path9,sep-40.),vec2(26.,17.),5.);
+    vec3 film=vec3(.052,.034,.031)+bronze*.24*gauss(sep-40.,48.);
+    film+=bronze*.19*gauss(q.x+q.y*.7-614.*sin(dt*2.),127.);
+    vec3 c=bg+vec3(.17,.058,.03)*gauss(rim,143.)+vec3(.04,.034,.092)*gauss(xy.y-675.,300.);
+    c=mix(c,film,aa9(max(rim,-punch)));
+    c+=ivory*gauss(rim,1.77)*.72+bronze*gauss(punch,1.95)*.84*aa9(rim);
+    c=mix(c,mix(vec3(dot(f,vec3(.27,.61,.12)))*ivory,f,ramp(143.82,144.49,T)),aa9(d));
+    c+=ivory*gauss(d,1.86)*.56;
+    float stripe=gauss(q.x-2304.*(T-144.136)+q.y*.17,92.);
+    c+=ivory*stripe*.34*aa9(rim);
+    c*=1.-fly*(1.-S(486.,802.,xy.x))*.73;
+    // Peel the optical track off the lower edge. The vertical ribs are the demo's STFT.
+    float right9=S(395.,840.,xy.x);
+    float mid=xy.y-mix(513.,786.+(38.+25.*right9)*sin(x*.003-1.8*dt),fly);
+    float pos=v+.000173*x;
+    vec3 violet=vec3(.783,.573,.338),ice=vec3(.56,.721,.835);
+    float side=.5+.5*sin(dt*3.1+x*.005);
+    vec3 col=mix(mix(ice,violet,side),vec3(1.31,.385,.126),S(-.62,.59,x*.001+.17*sin(dt*3.)));
+    float amt=texture(sound_09,vec2(pos,.2)).g;
+    float freq=texture(sound_09,vec2(pos,abs(mid)/182.)).r;
+    float ribs=gauss(fract(x/5.)-.5,.211);
+    c+=col*fly*(.25*gauss(mid,124.)+.76*freq*freq*gauss(mid,109.)*ribs);
+    float h=12.+pow(amt,.7)*93.;
+    c+=mix(ice,ivory,.55)*(.46+.41*amt)*ribs*fly*(1.-S(h-2.,h+1.,abs(mid)));
+    for(int i=0;i<11;i++){
+        float j=float(i)*.1;
+        float amp=(.52+right9*.48)*(.72-.54*cos(x*.005-2.*dt+j))*fly;
+        float b=mid-amp*(74.*sin(x*.0049-dt*3.77+2.7*j)+34.*sin(x*.008+5.8*dt-3.1*j)+84.*(j-.5));
+        c+=mix(col,ivory,.22)*(gauss(b,1.75)*.63+gauss(b,8.)*.061)*fly;
+    }
+    float scan=x-2275.*(fract(.695*dt+.38)-.5);
+    c+=fly*(1.41*ivory*gauss(scan,12.)*gauss(mid,39.)+col*.56*gauss(scan,104.)*gauss(mid,162.));
+    c+=bronze*.081*gauss(q.x+.23*q.y-746.+236.*sin(dt*1.82),93.)*aa9(d);
+    c*=1.-.24*gauss(abs(q.y)-537.,27.);
+    vec2 center=xy-vec2(960.,485.);
+    float cut=ramp(147.753,148.187,T);
+    c=mix(c,vec3(.012,.011,.014)+bronze*(gauss(center.y,1.29)*1.5+.219*gauss(center.y,9.))*gauss(x,527.-486.*cut)+ivory*gauss(length(center),13.)*(.64+cut),hush);
+    return c;
+}
