@@ -1,6 +1,7 @@
 """Distances from the optical centre to conservative oriented instance bounds."""
 from scipy.spatial import cKDTree
-from ..forge import geometry,Assembly,spline
+from ..forge import geometry,spline
+from .compute import Engine
 import numpy as np
 
 def survey(model):
@@ -43,4 +44,4 @@ def survey(model):
 
 if __name__=='__main__':
     import json
-    print(json.dumps(survey(Assembly().build()),indent=1))
+    print(json.dumps(survey(Engine().build()),indent=1))

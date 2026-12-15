@@ -33,11 +33,16 @@ class Stage:
  def __init__(self,width):
   self.w=width;self.h=width*9//16
   c=self.ctx=gl.create_standalone_context(require=430)
+  # ModernGL binds a scratch texture on writes and mipmap generation.
+  # Its default may alias stockScan (15) and overwrite the paper binding
+  # for the rest of an exposure. Keep it clear of scene samplers 0..16.
+  c.default_texture_unit=c.info['GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS']-1
   print(c.info['GL_RENDERER'],self.w,self.h,flush=True)
   self.surf=c.texture((self.w,self.h),4,dtype='f2');self.surf.repeat_x=self.surf.repeat_y=False
   self.scene=c.framebuffer([self.surf],c.depth_renderbuffer(self.surf.size))
   self.output=c.simple_framebuffer(self.surf.size,components=4)
-  self.atlas=c.texture((8192,8192),1)
+  self.atlas_size=16384 if self.w>1920 else 8192
+  self.atlas=c.texture((self.atlas_size,self.atlas_size),1)
   self.gx=self.gy=self.gh=0
   self.prog=c.program(vertex_shader=shader('scene.vert'),fragment_shader=shader('scene.frag'))
   self.buf=c.buffer(reserve=80*260000,dynamic=True)
@@ -135,14 +140,16 @@ class Stage:
   self.obj((x,y,z),a,b,c,alpha,k,uv,r)
  @lru_cache(None)
  def glyph(self,f,ch,res):
-  ft=self.face_font(f,res);adv=ft.getlength(ch)/res
+  px=res*(2 if self.w>1920 else 1)
+  A=self.atlas_size
+  ft=self.face_font(f,px);adv=ft.getlength(ch)/px
   l,t,r,b=ft.getbbox(ch,anchor='ls');w=r-l+6;h=b-t+6
-  if self.gx+w>=8192:self.gx=0;self.gy+=self.gh+2;self.gh=0
+  if self.gx+w>=A:self.gx=0;self.gy+=self.gh+2;self.gh=0
   x,y=self.gx,self.gy;self.gx+=w+2;self.gh=max(self.gh,h)
-  assert y+h<8192,(f,ch,res,y)
+  assert y+h<A,(f,ch,px,y)
   im=Image.new('L',(w,h));ImageDraw.Draw(im).text((3-l,3-t),ch,font=ft,fill=255,anchor='ls')
   self.atlas.write(im.tobytes(),viewport=(x,y,w,h))
-  return adv,(l-3+w/2)/res,(t-3+h/2)/res,w/res,h/res,(x/8192,y/8192,w/8192,h/8192)
+  return adv,(l-3+w/2)/px,(t-3+h/2)/px,w/px,h/px,(x/A,y/A,w/A,h/A)
  @lru_cache(30000)
  def layout(self,txt,f,res):
   return compose_line(self,str(txt),f,res)

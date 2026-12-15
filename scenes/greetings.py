@@ -11,10 +11,11 @@ class Greetings(Reel):
     date_track=sorted(mo+[(AT[25],20230207)])
     def __init__(self,w):
         super().__init__(w)
-        pw=min(getattr(self,'native',3840),3840 if w>=1920 else 1920)
+        pw=w if w>=3840 else min(getattr(self,'native',3840),3840 if w>=1920 else 1920)
         self.panel=self.ctx.texture((pw,pw*9//16),4)
         self.panel.repeat_x=self.panel.repeat_y=False
         self.panel.filter=gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR
+        self.panel.build_mipmaps()
         self.screen=self.ctx.framebuffer([self.panel])
     def samples(self,i):
         return 14 if any(l<=i<r for l,r in [(1625,1667),(1733,1790),(1863,1980),(2032,2096),(2127,2164),(2216,2274),(2290,2356),(2459,2517),(2610,2717),(2765,2807),(2933,2991)]) else 10

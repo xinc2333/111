@@ -56,8 +56,9 @@ void main(){
  vec3 source=c;
  float identity=markInk(frame,uv*vec2(1920.,1080.),source);
  vec3 b=vec3(0.);
+ float lodShift=log2(float(textureSize(film,0).x)/1920.);
  for(int j=2;j<=6;j++){
-  float k=float(j);vec2 d=.6*exp2(k)/vec2(textureSize(film,0));
+  float k=float(j)+lodShift;vec2 d=.6*exp2(float(j))/vec2(1920.,1080.);
   vec3 f=.25*(textureLod(film,p+d,k)+textureLod(film,p-d,k)+textureLod(film,p+vec2(-d.x,d.y),k)+textureLod(film,p+vec2(d.x,-d.y),k)).rgb;
   vec3 e=sqrt(max(f,vec3(0.)));
   b+=vec3(1.,.55,.2)*max(0.,e.r-.922)*smoothstep(.21,.55,e.r-max(e.b,e.g))*.16;
@@ -91,8 +92,8 @@ void main(){
   vec4 cov=texture(verse,st);
   if(cov.a>.001){
    vec3 lum=vec3(.299,.587,.114);
-   vec3 local=sqrt(max(vec3(0.),textureLod(film,p,5.).rgb));
-   vec3 near=sqrt(max(vec3(0.),textureLod(film,p,3.).rgb));
+   vec3 local=sqrt(max(vec3(0.),textureLod(film,p,5.+lodShift).rgb));
+   vec3 near=sqrt(max(vec3(0.),textureLod(film,p,3.+lodShift).rgb));
    float dark=smoothstep(.403,.592,dot(lum,mix(local,near,.37)));
    vec3 bone=mix(vec3(.98,.93,.85),vec3(.062,.043,.037),dark);
    vec3 orange=mix(vec3(1.,.386,.159),vec3(.65,.093,.026),dark);
@@ -116,6 +117,10 @@ void main(){
  vec3 clear=clamp(c,vec3(0.),vec3(.932));
 
  vec3 press=original?clear:capped;
+ // Let the cool steel and warm diffraction coexist inside the instrument.
+ float silver=smoothstep(15030.,15074.,float(frame))*(1.-smoothstep(16139.,16194.,float(frame)));
+ vec3 stock=clamp(c,vec3(.013,.019,.029),vec3(.996,.986,.963));
+ press=mix(press,stock,.97*silver);
  if(paperFade>0.)press=mix(clear,capped,paperFade);
  if(frame>=7031 && frame<7058){
     // Reflection gives way to the phone's native white point as it rises.

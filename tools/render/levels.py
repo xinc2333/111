@@ -1,7 +1,8 @@
 """Two shadow cascades, a 3-D steam pass and a time-resolved camera shutter."""
 from functools import lru_cache
 import moderngl as gl, numpy as np, cv2
-from .forge import ASSETS, P, lens, Assembly, geometry, CHIMNEYS
+from .forge import ASSETS, P, lens, geometry, CHIMNEYS
+from .city.compute import Engine
 from scenes.reels import vs
 
 def matrix(eye,axes,f):
@@ -17,7 +18,7 @@ def lightspace(center,r):
     return b
 
 @lru_cache(None)
-def city():return Assembly().build()
+def city():return Engine().build()
 
 def write(pr,k,m):pr[k].write(np.asarray(m.T,dtype='f').tobytes())
 def read(name):return (P/name).read_text('utf8')
@@ -114,6 +115,7 @@ class District:
         write(self.program,'viewAxes',basis)
         self.program['optical']=focus
         self.program['altitude']=eye[2]
+        self.program['vantage']=tuple(eye)
         c.enable(gl.DEPTH_TEST)
         c.disable(gl.BLEND)
         self.fb.use();self.fb.clear(.0,.0,.0,1200.,depth=1.)

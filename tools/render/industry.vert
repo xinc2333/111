@@ -79,6 +79,61 @@ void main(){
  site=p+location.xyz;
  p.xy=turn(spin)*p.xy+yaw*vec2(train*(dispatch(F+1.)-dispatch(F))+driver*(highway(F+1.)-highway(F)),0.);
  vec3 nextSite=p+location.xyz;
+
+ // The shaft is horizontal. Spin about the local Z axis BEFORE tilting,
+ // and project the next blade position for the shutter integration.
+ if(surface.x==13.){
+    float side=sign(location.x);
+    float omega=spinning*side*.022;
+    float angle=-side*1.5707963+omega*(F-15853.);
+    vec3 rp=point*dimensions.xyz;
+    n=axis/dimensions.xyz;
+    rp.xy=turn(angle)*rp.xy;
+    n.xy=turn(angle)*n.xy;
+    radial=rp.xy;
+    vec3 rp1=rp;
+    rp1.xy=turn(omega)*rp.xy;
+    rp.xz=turn(dimensions.w)*rp.xz;
+    rp1.xz=turn(dimensions.w)*rp1.xz;
+    n.xz=turn(dimensions.w)*n.xz;
+    site=rp+location.xyz;
+    nextSite=rp1+location.xyz;
+ }
+
+ if(surface.x==17. && surface.z==4.){
+    if(F<15888. || F>16017. || passID!=0){gl_Position=vec4(2.,2.,2.,1.);return;}
+    float phase=location.x*4.17+location.y*3.12+location.z*8.822;
+    float t=(F-15944.)*.009;
+    vec3 drift0=vec3(.21*sin(t+phase),.14*cos(phase+.7*t),t*(.076+.03*sin(phase)));
+    float t1=t+.009;
+    float mote=smoothstep(15889.,15944.,F)*(1.-smoothstep(15964.,16017.,F));
+    site+=(mote-1.)*(site-location.xyz)+drift0;
+    nextSite+=(mote-1.)*(nextSite-location.xyz);
+    nextSite+=vec3(.21*sin(t1+phase),.14*cos(phase+.7*t1),t1*(.076+.03*sin(phase)));
+ }
+ if(surface.z>=7. && surface.z<=12.){
+    if(F>15450. || passID!=0){gl_Position=vec4(2.,2.,2.,1.);return;}
+    vec3 center=vec3(0.,-22.75,29.15);
+    if(surface.z<=9.){
+        float rate=surface.z==7.?.0041:surface.z==8.?-.0068:.001;
+        float t0=(F-15189.)*rate;
+        float t1=(F+1.-15189.)*rate;
+        vec3 start=site-center;
+        vec3 end=start;
+        start.xz=turn(t0)*start.xz;
+        end.xz=turn(t1)*end.xz;
+        start.xy=turn(.24*sin(t0*2.))*start.xy;
+        end.xy=turn(.24*sin(t1*2.))*end.xy;
+        n.xz=turn(t0)*n.xz;
+        n.xy=turn(.24*sin(t0*2.))*n.xy;
+        site=center+start;
+        nextSite=center+end;
+    }
+ }
+ if(surface.z==13. && (F<15937. || passID!=0)){
+    gl_Position=vec4(2.,2.,2.,1.);return;
+ }
+
  if(surface.w!=0.){
     // Exclude travelling heads from the two static shadow maps.
     if(passID!=0){gl_Position=vec4(2.,2.,2.,1.);return;}

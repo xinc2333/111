@@ -33,6 +33,8 @@ class Lens(First):
         body+='\n'.join((P/f).read_text('utf8') for f in ('objective.glsl','threshold.glsl',self.material))
         if self.material in ('gate.glsl','crown.glsl'):
             body=body.replace('// City optics',(P/'city/optics.glsl').read_text('utf8'))
+        if self.material=='crown.glsl':
+            body+='\n'+(P/'city/crystal.glsl').read_text('utf8')
         if self.material=='gate.glsl':
             chat=(P/'chambers.glsl').read_text('utf8').replace('vec3 render(vec2 p)','vec3 conversation(vec2 p)')
             body=body.replace('// Cutaway light',chat+'\n// Cutaway light')
@@ -51,28 +53,22 @@ class Lens(First):
         if 'words' in pr:
             from .chat import bind
             bind(self,pr)
-    def samples(self,i):return 192 if 15030<=i<15077 or 15939<=i<15960 else 96
+    def samples(self,i):
+        return 12 if i>=14904 else 96
+
     def expose(self,i,n=None):
-        if i<16444:return Journal.expose(self,i,n or self.samples(i))
-        if i>=16555:return b'\x00\x00\x00\xff'*(self.w*self.h)
-        if i<=16514:
-            self.dialog=Journal.expose(self,i,n or 96)
-            self.dialog_at=i
-        elif getattr(self,'dialog_at',0)!=16514:
-            self.dialog=Journal.expose(self,16514,96)
-            self.dialog_at=16514
-        # A small exposure pull in the toe takes the grain down as the cursor
-        # flickers. Keep the amber send key bright until the last fade.
-        u=np.clip((i-16514)/41.,0.,1.)
-        values=np.arange(256,dtype=float)
-        toe=np.clip((i-16476)*.128,0.,4.86)*np.clip((96-values)/62.,0.,1.)
-        gain=(1-u*u*(3-2*u))
-        lut=(gain*np.maximum(0.,values-toe)).astype('f')
-        if not hasattr(self,'dither'):
-            self.dither=np.random.default_rng(1950).random((self.h,self.w,1),dtype='f')
-        data=(cv2.LUT(np.frombuffer(self.dialog,np.uint8).reshape(self.h,self.w,4),lut)+self.dither).astype('u1')
-        data[:,:,3]=255
-        return data.tobytes()
+        # The dialogue unfolds into the actual opening line on the scanned page.
+        if i>=16578:
+            return bytes([0,0,0,255])*(self.w*self.h)
+        raw=Journal.expose(self,i,n or self.samples(i))
+        if i<=16543:
+            return raw
+        t=(i-16543.)/35.
+        lut=np.rint(np.arange(256)*(1.-t*t*(3.-2.*t))).astype(np.uint8)
+        frame=np.frombuffer(raw,np.uint8).reshape(-1,4).copy()
+        frame[:,:3]=lut[frame[:,:3]]
+        return frame.tobytes()
+
 class Chambers(Lens):material='chambers.glsl'
 class Pyramid(Lens):
     material='crown.glsl'

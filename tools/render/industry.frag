@@ -571,6 +571,316 @@ void main(){
     float band=(.38+.51*key+.37*rim)*width*(.79+.35*shadow);
     c+=crane*band*(1.-hillside)*mix(amber,bronze,surge)*(.17+.46*surge);
  }
+ // A request passes along a row, then the two banks answer together.
+ float depthAlong=-site.y;
+ if(gallery>0. && (kind==5||kind==10||kind==16||kind==32)){
+    float row=floor(depthAlong*1.6)/1.6;
+    float connect=F-15261.-(row-10.)*13.2;
+    float relay=smoothstep(-6.,7.,connect);
+    float bar=gauss(fract(h*1.85)-.50,.038+min(.10,fwidth(h)));
+    float face=smoothstep(.35,.93,abs(N.x));
+    float lamps=kind==16?min(1.,paint.y):face*bar;
+    c=c*(1.-.46*gallery*(1.-relay))+gallery*relay*lamps*mix(bronze,bone,.42)*(.36+.87*gauss(connect-12.,19.));
+ }
+ if(depthAlong>32. && depthAlong<53. && abs(site.x)<7. && (kind==16||kind==15||kind==25)){
+    float load=F-15651.-(depthAlong-35.)*6.95-abs(site.x)*1.3;
+    c*=.45+.55*smoothstep(-12.,10.,load);
+    c+=mix(amber,bronze,.44)*smoothstep(-10.,8.,load)*(.27+.84*gauss(load-8.,23.))*max(.055,paint.y);
+ }
+ vec3 steel=vec3(.55,.72,.93);
+ if(kind==13){
+    float r=length(obj.xy);
+    float vanes=smoothstep(.21,.27,r)*(1.-smoothstep(.568,.64,r));
+    float keyLight=max(dot(N,normalize(vec3(-.51*sign(site.x),.24,.84))),0.);
+    float reflected=pow(max(dot(reflect(-V,N),normalize(vec3(-.47*sign(site.x),-.81,.38))),0.),9.);
+    float slit=gauss(h-4.62-.34*radial.y,.93);
+    float hot=gauss(r-.651,.011)+.39*gauss(r-.725,.008);
+    float machined=.49+.51*textureLod(atlas,obj.xy*4.6,1.65).r;
+    c*=.59;
+    if(turning>.5){
+        float groove=gauss(r-.48,.004)+gauss(r-.52,.004)+gauss(r-.322,.007);
+        c*=.65+.36*machined;
+        c+=steel*(.44*reflected+.37*keyLight)*(.57+slit)*(1.-.84*groove);
+    }
+    c+=steel*(.18*keyLight+.38*reflected+.12*rim)*machined*(.29+.71*vanes);
+    c+=bone*slit*(.038+.41*keyLight+.19*rim)*vanes*machined;
+    c+=mix(amber,bronze,.27)*(.71*hot+.38*gauss(r-.24,.024)+.085*vanes);
+ }
+ if((kind==32||kind==21||kind==8)&&seed>1.99){
+    float k=max(dot(N,normalize(vec3(-.6*sign(site.x),.27,.8))),0.);
+    float seam=gauss(h-4.2,3.);
+    vec3 zinc=mix(vec3(.075,.078,.08),vec3(.26,.27,.28),step(.5,paint.y));
+    float u=(site.y+site.x*.8+h)*5.5;
+    float blur=min(.49,fwidth(u)*.56);
+    if(paint.y==3.)zinc=mix(vec3(.051),vec3(.79,.46,.09),smoothstep(.24-blur,.26+blur,abs(fract(u)-.5)));
+    c=zinc*(steel*.33+bone*(k*(.63+.31*shadow)+.31*rim));
+    c+=bronze*(.037+.33*seam)*rim+steel*.18*pow(k,15.);
+    if(paint.y==2.)c=vec3(.83,.39,.163)*(.22+.69*k+.37*rim)+bone*.31*pow(k,34.);
+    if(kind==8){
+        float bevel=length(obj.xy);
+        float ring=gauss(bevel-.367,.014)+.37*gauss(bevel-.289,.009);
+        float marks=sin(atan(obj.y,obj.x)*36.);
+        float grain=textureLod(stator,obj.xy*1.54,1.42).g;
+        c*=.72+.54*grain;
+        c+=bronze*ring*(.29+.17*marks);
+        c+=steel*gauss(bevel-.40,.017)*.34;
+    }
+    if(kind==21){
+        float sheen=pow(max(0.,dot(dir,normalize(vec3(-sign(site.x),.32,.65)))),18.);
+        float patina=textureLod(stator,vec2(site.y+h,site.x-h)*.28,2.1).g;
+        c=c*(.72+.49*patina)+bone*sheen*.35+steel*.05*strip;
+        if(h>12. && abs(site.x)>40.)c+=bronze*.17*rim;
+        if(depthAlong>52. && depthAlong<68. && abs(site.x)<4. && paint.y==2.){
+            c+=amber*gauss(h-3.41,.66)*(.27+.49*gauss(F-15843.,52.));
+        }
+    }
+    if(paint.y==5.){
+        float contact=F-15262.-(-site.y-10.)*13.2;
+        if(h<14.)contact=F-15645.-(-site.y-35.)*8.7;
+        c=mix(vec3(.072,.047,.022),mix(amber,bone,.44),smoothstep(-5.,6.,contact))*(.91+gauss(contact-9.,23.));
+    }
+    if(paint.y==4.)c=vec3(1.53,1.18,.82);
+ }
+ // Keep each terrace lit as the camera climbs past it.
+ if(kind==23||kind==25||kind==2||kind==5||kind==4||kind==18){
+    float floorId=clamp(floor((h+.46)/5.2),1.,6.);
+    float delay=15908.+floorId*22.+axisDist*1.56;
+    float on=smoothstep(delay-9.,delay+11.,F);
+    float edge=gauss(F-delay-12.,21.);
+    float working=smoothstep(15878.,15917.,F);
+    if(kind==23||kind==25){
+       c*=1.-working*(.79-.89*on);
+       c+=bronze*on*(.51+.98*edge);
+    }else if(kind==18)c+=bone*.19*on*rim;
+    else if(hillside<1.)c+=bronze*(.066+.25*edge)*on*(.34+.60*rim)*(.45+.55*shadow)*(1.-hillside);
+ }
+
+ // Split reflected skylight from self-luminous copper. Keep most of the
+ // material contrast in the first two stops below the source.
+ float y0=dot(c,vec3(.265,.61,.125));
+ float cu=smoothstep(.11,.48,(c.r-c.b)/(.082+y0));
+ float em=smoothstep(.12,.87,y0);
+ vec3 night=vec3(.29,.55,.89);
+ vec3 pewter=vec3(.64,.84,1.07);
+ vec3 steelBlue=mix(night,pewter,smoothstep(.021,.29,y0));
+ vec3 alloy=mix(steelBlue*y0,c*vec3(.66,.89,1.31),.24);
+ vec3 ore=mix(c*vec3(1.03,.99,.89),y0*vec3(1.22,.86,.51),.35);
+ float copper=cu*(.12+.72*smoothstep(.10,.50,y0))+.25*em;
+ if(kind==13)copper*=.56;
+ if(kind==16 || kind==17 || kind==25 || kind==23)copper=max(copper,.76);
+ if(kind==11 || kind==12)copper=max(copper,.51);
+ if(seed==2. && (kind==21||kind==32||kind==8)){
+    if(paint.y==2.)copper=.92;
+    if(paint.y==1.)copper=.03;
+    if(paint.y==4.)copper=.18;
+    if(paint.y==5.)copper=.02;
+ }
+ c=mix(alloy,ore,min(1.,copper));
+ float reveal=smoothstep(15864.,15941.,F);
+ float inner=gauss(site.x,11.)*smoothstep(-68.,-47.,site.y)*(1.-smoothstep(0.,11.,site.y));
+ float citylight=smoothstep(15925.,16016.,F);
+ float flank=smoothstep(5.,36.,length(site.xy));
+ c*=1.-.39*reveal*flank;
+ if(kind==16||kind==23||kind==25)c*=1.-.36*citylight;
+ if(kind==13)c*=1.-.48*reveal;
+ // Grazing light from the crown touches the crest of the arch and the railings.
+ vec3 center=vec3(0.,0.,37.7);
+ vec3 source=normalize(center-site);
+ float facing=max(dot(N,source),0.);
+ vec3 aurum=vec3(1.,.749,.39);
+ float wake=smoothstep(15911.,15968.,F);
+ float rake=(.24+.76*facing)*(.056+.43*rim+.28*pow(max(0.,dot(source,dir)),14.));
+ c+=aurum*rake*(.04+.61*wake)*(.22+.78*inner)*smoothstep(-72.,-34.,site.y);
+ c+=vec3(.22,.53,.89)*.128*rim*(.26+.74*sky)*(.46+.54*shadow);
+ if(kind==25)c+=inner*aurum*(.11+.97*wake)*(.27+.66*paint.y);
+ if(kind==18){
+    float r=base.x;
+    float glass=1.-smoothstep(4.68,4.88,r);
+    float peak=smoothstep(15911.,15964.,F)*(1.-smoothstep(16116.,16180.,F));
+    float corona=gauss(r-4.93,.241);
+    float outer=gauss(r-7.26,.16)+.54*gauss(r-8.16,.087);
+    vec3 ivoryLight=vec3(1.,.884,.612);
+    vec3 pearl=vec3(.032,.052,.082)+aurum*.21*gauss(r-4.66,1.64);
+    pearl+=peak*(ivoryLight*(.021+.36*gauss(r-4.19,.89))+vec3(1.,.95,.91)*1.14*gauss(r,.99));
+    c=mix(c,pearl,glass);
+    c+=ivoryLight*(corona*(2.6+3.71*peak)+outer*(.45+1.31*peak));
+    c*=smoothstep(2.,25.,z);
+ }
+ if(seed==2. && (kind==21||kind==32)){
+    if(paint.y==6.)c=aurum*(.51+1.22*reveal);
+    if(paint.y==7.)c=mix(vec3(.22,.44,.62),aurum*(1.+.67*facing),wake);
+ }
+ if((kind==17&&seed==3.)||(kind==21&&seed==2.&&paint.y==8.)){
+    float edge0=pow(1.-clamp(dot(N,V),.0,1.),1.35);
+    float helmet=kind==17?smoothstep(1.733,1.827,h):0.;
+    c=vec3(.036,.069,.12)*(.5+.79*sky)+aurum*(.50*edge0+1.02*edge0*facing+.41*helmet*sky)*(.43+.83*wake);
+ }
+
+ // Light catches the service gallery from the far end of the hall.
+ if(depthAlong>48. && depthAlong<69. && abs(site.x)<5. && kind!=17 && paint.y!=8.){
+    float seat=gauss(h-1.92,1.37)*gauss(depthAlong-56.,5.1);
+    c+=vec3(.46,.74,1.)*(.055+.14*rim)*seat*reveal;
+    c+=aurum*(.04+.51*rim)*seat*wake;
+    c+=vec3(.46,.64,1.)*(.035+.048*rim)*reveal;
+ }
+
+ if(kind==17 && seed==4.){
+    float dust=gauss(h-3.6-.58*site.x,2.6)*gauss(depthAlong-54.,6.);
+    c=aurum*(.079+2.74*dust)*smoothstep(15889.,15944.,F)*(1.-smoothstep(15964.,16017.,F))*smoothstep(2.,6.,z);
+ }
+
+ vec3 cyan=vec3(1.02,.811,.554);
+ vec3 goldLight=vec3(1.21,.357,.081);
+ vec3 nickel=vec3(.81,.782,.704);
+ float away=smoothstep(31.,130.,z);
+ if(seed==5. && (kind==21 || kind==32)){
+    float id=paint.y;
+    vec3 coat=vec3(.021,.038,.062)+nickel*(.029+.059*key+.101*rim)+bronze*.097*strip;
+    float width=max(abs(site.x),abs(site.y));
+    float routeDist=-site.y;
+    float lightAt=F-15219.-max(0.,routeDist-10.)*13.8;
+    float wakeUp=smoothstep(-13.,8.,lightAt);
+    float fanOut=F-15650.-.76*abs(site.x)-1.73*abs(routeDist-35.)-1.83*h;
+    float powered=smoothstep(-10.,18.,fanOut);
+    vec3 incandescent=mix(cyan,goldLight,smoothstep(15548.,15672.,F));
+    c=coat;
+    if(id==1.||id==2.){
+        float arrival=routeDist<30.?lightAt:fanOut;
+        float via=gauss(arrival-7.,17.);
+        float hold=smoothstep(-24.,4.,arrival);
+        if(h>24.){via=gauss(F-15216.-(26.-h)*12.,18.);hold=.53;}
+        c+=mix(cyan,goldLight,step(1.5,id))*(.105+.21*hold+.69*via)*(.27+.67*sky+.19*strip);
+    }
+    if(id==3.)c+=nickel*.21;
+    if(id>=20.){
+        float charge=smoothstep(-8.,12.,F-15920.-.54*abs(site.x)-.76*(h+max(0.,site.y)));
+        float band=gauss(F-15931.-.54*abs(site.x)-.76*(h+max(0.,site.y)),15.);
+        float lumen=.31+.66*charge+.57*band;
+        float small=1.-smoothstep(26.,84.,z);
+        if(id==20.)c=nickel*(.076+.22*rim+.28*key+.15*strip);
+        if(id==21.)c=goldLight*(.087+.19*rim+.14*strip+.23*key);
+        if(id==22.)c=mix(cyan,bone,.11)*(.41+.66*sky)*lumen;
+        if(id==23.)c=goldLight*(.88+.23*rim)*lumen;
+        if(id==24.)c=bone*(.53+.28*sky)*lumen;
+        if(id==25.)c=vec3(.013,.027,.046)+nickel*(.081*strip+.14*rim);
+        c*=.73+.27*small;
+    }
+    if(id==10.){
+
+        vec2 wall=abs(N.y)>abs(N.x)?vec2(-obj.x,obj.z):vec2(obj.y,obj.z);
+        vec2 cells;
+        // Rows of server trays, handles and grouped LED pairs.
+        if(abs(site.x)<1.)cells=vec2(1.,8.);
+        else cells=vec2(4.,16.);
+        vec2 st=(wall+vec2(.5,0.))*cells;
+        vec2 uv=fract(st);
+        vec2 dx=fwidth(st);
+        float bay=hash(floor(st)+floor(site.xy*.013));
+        float bar=1.-smoothstep(.37,.47,abs(uv.y-.5));
+        float grille=.5+.5*cos(uv.x*6.28318*17.);
+        float gate=smoothstep(.074,.124,uv.x)*(1.-smoothstep(.81,.89,uv.x));
+        float stripLight=gauss(uv.y-.53,.11+min(.12,dx.y*.37));
+        float chips=gauss(uv.x-.927,.036)+.6*gauss(uv.x-.852,.023);
+        float link=gauss(uv.x-.161,.096)*stripLight;
+        float fill=.2+.8*smoothstep(.33,.72,bay);
+        float headroom=smoothstep(24.,54.,width);
+        float stepTime=15946.+.81*width+h*1.3+abs(site.x)*.38;
+        float load=mix(wakeUp,smoothstep(-14.,12.,F-stepTime),headroom);
+        float response=mix(gauss(lightAt,13.),gauss(F-stepTime-9.,26.),headroom);
+        vec3 lamp=mix(cyan,goldLight,step(.72,bay));
+        c=coat*.39+nickel*bar*(.037+.062*grille*gate+.029*bay);
+        c+=nickel*gauss(uv.y-.86,.027)*gate*.143;
+        c+=lamp*(chips*stripLight+.51*link)*fill*(.32+.83*load+1.32*response);
+        if(abs(site.x)<1.){
+            float slot=gauss(uv.x-.53,.27)*gauss(uv.y-.5,.24);
+            float perf=sin(uv.x*71.)*sin(uv.y*18.);
+            c+=nickel*(.116+.109*perf)*slot;
+        }else{
+            float row=gauss(uv.y-.45,.094)*gauss(uv.x-.46,.251);
+            c+=mix(cyan,goldLight,step(.78,bay))*row*(.21+.38*load+response);
+        }
+        if(abs(N.z)>.6)c=coat;
+        if(abs(site.x)<1.)c+=cyan*link*(.56+response);
+        c*=1.-.27*away;
+    }
+    if(id==14.){
+        vec2 a=abs(obj.xy);
+        float edge=max(a.x,a.y);
+        float rim0=gauss(edge-.459,.01)+gauss(edge-.421,.006);
+        float central=1.-smoothstep(.169,.18,edge);
+        vec2 tile=abs(fract(obj.xy*8.)-.5);
+        float trace=gauss(fract(min(a.x,a.y)*31.)-.5,.123);
+        float pins=gauss(edge-.332,.045)*trace;
+        c=coat+vec3(.024,.085,.10)+goldLight*(.32*rim0+.31*pins+.113*trace);
+        c+=cyan*central*(.18+.27*max(tile.x,tile.y));
+        c+=goldLight*(.42+.55*gauss(fanOut,21.))*powered*central;
+        if(abs(N.z)<.59)c=coat;
+    }
+ }
+ if(kind==1)c=vec3(.014,.028,.044)+vec3(.09,.19,.26)*grid(site.xy*.53,.018);
+ if(kind==12){
+    // Repeated matrix blocks on the active die. The warm readout moves
+    // from the probe contact to the copper connecting the neighbouring tiles.
+    float e=max(abs(obj.x),abs(obj.y));
+    float die=1.-smoothstep(.104,.119,e);
+    vec2 t=obj.xy*36.;
+    vec2 tile=abs(fract(t)-.5);
+    float gap=max(tile.x,tile.y);
+    float on=smoothstep(-4.,5.,F-15635.+floor(t.y)*3.-floor(t.x)*1.21);
+    float s=hash(floor(t));
+    vec3 silicon=vec3(.049,.091,.153)+mix(cyan,goldLight,on)*(.121+.42*s);
+    silicon+=bone*.19*grid(t*4.,.028);
+    silicon*=1.-.74*smoothstep(.35,.47,gap);
+    c=mix(c,silicon+goldLight*min(.49,scan*.5),die*.83);
+    c+=cyan*gauss(e-.116,.003)*.89;
+ }
+ if(kind==16 && abs(site.x)<1. && h<25. && h>15. && site.y< -10.){
+    c=mix(c,cyan*dot(c,vec3(.3,.58,.12)),.76);
+ }
+
+
+ if(seed>=7. && seed<=12. && (kind==21 || kind==17)){
+    vec3 u=site-vec3(0.,-22.75,29.15);
+    float a=atan(u.z,u.x);
+    float r=length(u.xz);
+    float phase=paint.y;
+    float flake=kind==17?1.:0.;
+    float front=smoothstep(-1.7,1.6,u.y);
+    vec3 gold=vec3(1.28,.58,.193);
+    vec3 copper=vec3(1.22,.335,.064);
+    vec3 paperGold=vec3(1.1,.89,.604);
+    float spin=.5+.5*cos(5.*a-.027*(F-15040.)+.66*phase);
+    float noise0=.5+.5*sin(20.*phase+1.27*r+.034*F);
+    float trace=gauss(r-1.4-.035*(F-15108.),.58);
+    float brushed=.32+.68*pow(abs(dot(N,V)),.46);
+    float live=1.-smoothstep(15253.,15382.,F);
+    c=mix(copper,paperGold,noise0*.73)*(.17+.76*front+spin*spin*.97+trace*.93)*brushed;
+    if(seed==9.)c=mix(gold,paperGold,spin)*(.41+1.35*phase);
+    if(seed==10.||seed==11.){
+        float link=gauss(length(u)-4.571-.136*(F-15165.)+1.51*phase,1.98);
+        float glint=gauss(fract(3.7*phase)-.5,.082);
+        c=mix(gold,paperGold,noise0)*(.19+.34*noise0+.66*link+glint*.53)*brushed;
+    }
+    c+=flake*mix(gold,paperGold,spin)*(.36+3.36*pow(noise0,4.));
+    if(seed==12.)c=gold*(.24+pow(noise0,4.)*2.1);
+    c*=live*(seed<9.?.61:.87);
+ }
+
+ if(seed==13. && (kind==17||kind==21)){
+    float r=length(site-vec3(0.,0.,37.7));
+    float group=floor(paint.y/1.6);
+    float u=paint.y-group*1.6;
+    float frame=F-15944.-group*11.6+r*.91-74.-9.*sin(7.*u);
+    float arc=smoothstep(-12.,9.,frame);
+    if(arc<.001)discard;
+    float thread=gauss(frame-4.,10.)+.21*gauss(frame-34.,18.);
+    float phase=.5+.5*sin(14.*u+.19*r+.027*F);
+    float glint=gauss(fract(u*5.)-.5,.115);
+    vec3 cord=mix(vec3(1.1,.421,.092),vec3(1.,.82,.58),phase);
+    c=arc*cord*(.23+.62*glint+1.03*thread+.26*phase);
+    if(kind==17)c+=arc*cord*(1.89*phase+thread*1.42);
+ }
+
  float trans=exp(-z*(.003+.0056*exp(-h*.077))*(1.-.78*rise));
  vec3 air=vec3(.093,.079,.066)+.081*bronze*max(dot(-V,L),0.);
  air=mix(air,vec3(.201,.174,.146)+.181*bronze*max(dot(-V,L),0.),rise);

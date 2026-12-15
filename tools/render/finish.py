@@ -33,8 +33,8 @@ def camera(i):
 def samples(a, i):
     if i < END:
         return count(i)
-    if 15030 <= i < 15077 or 15939 <= i < 15960:
-        return 192
+    if i >= 14904:
+        return a.samples(i)
     return 96
 
 

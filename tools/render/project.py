@@ -21,5 +21,14 @@ def place_release(stage, name):
 
 
 PLAN = json.loads(Path(__file__).with_name('plan.json').read_text('utf8'))
-EDL = [(lo, hi, CACHE / f'roll_{lo:05}_{hi:05}.mp4') for lo, hi in zip(PLAN['cuts'], PLAN['cuts'][1:])]
+
+
+# Give the new ending its own cache keys so existing city rolls cannot be
+# mistaken for the crystal sequence when resuming an earlier render.
+def roll_path(lo, hi):
+    prefix = 'crystal' if lo >= 14904 else 'roll'
+    return CACHE / f'{prefix}_{lo:05}_{hi:05}.mp4'
+
+
+EDL = [(lo, hi, roll_path(lo, hi)) for lo, hi in zip(PLAN['cuts'], PLAN['cuts'][1:])]
 CHAPTERS = PLAN['chapters']

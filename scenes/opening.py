@@ -127,7 +127,7 @@ class Journal(Camera):
         # Date ink goes through a separate, unblurred plate.
         self.legend(i if i<=125 else AT[3]+i-END)
         self.output.use()
-        self.mixtex.build_mipmaps(max_level=6)
+        self.mixtex.build_mipmaps(max_level=7 if self.w>1920 else 6)
         self.mixtex.use(0)
         if 6773<=i<7064 and 'whaleProof' in self.dev.program:
             from tools.compositing.sea.proof import posture

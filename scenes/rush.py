@@ -32,7 +32,7 @@ class Table:
     def render(self,vertices):
         a=self.a;c=a.ctx;s=a.t
         if s>getattr(a,'archive_start',156.27) and self.archive is None:
-            atlas=c.texture((1920,1080),4)
+            atlas=c.texture((a.w,a.h),4)
             tmp=c.framebuffer([atlas]);tmp.use();tmp.clear()
             c.enable(gl.BLEND)
             c.blend_func=gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA

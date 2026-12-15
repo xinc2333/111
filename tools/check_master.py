@@ -125,7 +125,10 @@ def decode(path, n):
             assert image is not None and image.pts * image.time_base * 60 == i, (path, i)
             assert (image.width, image.height, image.colorspace) == (1920, 1080, 1), (path, i)
             assert not image.is_corrupt, (path, i)
-            if i >= 16555:
-                pixels = image.to_ndarray(format='bgr24', src_colorspace='ITU709')
-                assert pixels.max() == 0, (path, i)
+            if i == 16555 or i >= 16578:
+                peak = image.to_ndarray(format='bgr24', src_colorspace='ITU709').max()
+                if i == 16555:
+                    assert peak >= 20, (path, i)  # The article is still visible.
+                else:
+                    assert peak <= 2, (path, i)  # H.264 rounding near black.
         assert next(frames, None) is None, path
